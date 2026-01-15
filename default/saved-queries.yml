@@ -1,0 +1,520 @@
+Find_env_files:
+  name: Find env files
+  isPrivate: true
+  chartConfig:
+    shouldApplyUserChartSettings: false
+  query: cribl dataset="WebAppsLake" host="nginxweb" request_uri="/static/.env" |
+    distinct remote_addr | lookup KnownIPs on remote_addr=cip
+  earliest: 0
+  latest: now
+  sampleRate: 1
+  schedule:
+    enabled: false
+    cronSchedule: 0 0 * * *
+    tz: UTC
+    keepLastN: 2
+    notifications: {}
+  user: LlBo8TrPFadc0r6OY1oSopM1PZvmqyNo@clients
+  displayUsername: azamora@cribl.io
+Postgres_Accessed:
+  name: Postgres Accessed
+  isPrivate: true
+  chartConfig:
+    shouldApplyUserChartSettings: false
+  query: cribl dataset=PostgresLake | where remote_host == '185.245.82.4'
+  earliest: 0
+  latest: now
+  sampleRate: 1
+  schedule:
+    enabled: false
+    cronSchedule: 0 0 * * *
+    tz: UTC
+    keepLastN: 2
+    notifications: {}
+  user: LlBo8TrPFadc0r6OY1oSopM1PZvmqyNo@clients
+  displayUsername: azamora@cribl.io
+Top_Endpoints_:
+  name: "Top Endpoints "
+  description: pos otel
+  isPrivate: false
+  chartConfig:
+    shouldApplyUserChartSettings: false
+  query: |
+    dataset="POS_OTEL"
+     | where span_is_root == true and isnotnull(http_route)
+      | summarize requests = count() by http_route
+      | sort by requests desc
+      | take 10
+  earliest: -1d
+  latest: now
+  sampleRate: 1
+  schedule:
+    enabled: true
+    cronSchedule: 0 * * * *
+    tz: UTC
+    keepLastN: 2
+    emptyNotifications: {}
+    emptyAdvanced: {}
+    notifications:
+      disabled: true
+  user: google-oauth2|105816268249932041669
+  displayUsername: Aaron Zamora
+Response_Times_Over_Time:
+  name: Response Times Over Time
+  description: "otel pos "
+  isPrivate: false
+  chartConfig:
+    shouldApplyUserChartSettings: false
+  query: >-
+    dataset="POS_OTEL"
+      | where span_is_root == true
+      | summarize avg_ms = avg(span_duration_ms), p95_ms = percentile(span_duration_ms, 95) by bin(_time, 5m)
+  earliest: -1h
+  latest: now
+  sampleRate: 1
+  schedule:
+    enabled: true
+    cronSchedule: 0 * * * *
+    tz: UTC
+    keepLastN: 2
+    emptyNotifications: {}
+    emptyAdvanced: {}
+    notifications:
+      disabled: true
+  user: google-oauth2|105816268249932041669
+  displayUsername: Aaron Zamora
+Business_Events:
+  name: Business Events
+  description: pos logs
+  isPrivate: false
+  chartConfig:
+    shouldApplyUserChartSettings: false
+  query: |-
+    dataset="POSWeb" | where isnotnull(event_type)
+    | summarize events = count() by event_type
+    | sort by events desc
+  earliest: -1d
+  latest: now
+  sampleRate: 1
+  schedule:
+    enabled: true
+    cronSchedule: 0 * * * *
+    tz: UTC
+    keepLastN: 2
+    emptyNotifications: {}
+    emptyAdvanced: {}
+    notifications:
+      disabled: true
+  user: google-oauth2|105816268249932041669
+  displayUsername: Aaron Zamora
+Log_Volume_by_Type_:
+  name: "Log Volume by Type "
+  description: pos logs
+  isPrivate: false
+  chartConfig:
+    shouldApplyUserChartSettings: false
+  query: |-
+    dataset="POSWeb"
+      | summarize count() by log_type
+  earliest: -1h
+  latest: now
+  sampleRate: 1
+  schedule:
+    enabled: true
+    cronSchedule: 0 * * * *
+    tz: UTC
+    keepLastN: 2
+    emptyNotifications: {}
+    emptyAdvanced: {}
+    notifications:
+      disabled: true
+  user: google-oauth2|105816268249932041669
+  displayUsername: Aaron Zamora
+Service_to_Service_Calls:
+  name: Service-to-Service Calls
+  description: pos logs
+  isPrivate: false
+  chartConfig:
+    shouldApplyUserChartSettings: false
+  query: |-
+    dataset="POSWeb"
+      | where log_type == "http_client"
+      | summarize calls = count() by http_url, http_status
+      | sort by calls desc
+      | take 15
+  earliest: -1h
+  latest: now
+  sampleRate: 1
+  schedule:
+    enabled: true
+    cronSchedule: 0 * * * *
+    tz: UTC
+    keepLastN: 2
+    emptyNotifications: {}
+    emptyAdvanced: {}
+    notifications:
+      disabled: true
+  user: google-oauth2|105816268249932041669
+  displayUsername: Aaron Zamora
+HTTP_Status_Classes:
+  name: HTTP Status Classes
+  isPrivate: false
+  chartConfig:
+    shouldApplyUserChartSettings: false
+  query: |-
+    dataset="POSWeb"
+      | where isnotnull(http_status_class)
+      | summarize count() by http_status_class
+  earliest: -1h
+  latest: now
+  sampleRate: 1
+  schedule:
+    enabled: true
+    cronSchedule: 0 * * * *
+    tz: UTC
+    keepLastN: 2
+    emptyNotifications: {}
+    emptyAdvanced: {}
+    notifications:
+      disabled: true
+  user: google-oauth2|105816268249932041669
+  displayUsername: Aaron Zamora
+Duration_calculation_for_root_spans:
+  name: Duration calculation for root spans
+  description: pos otel
+  isPrivate: false
+  chartConfig:
+    shouldApplyUserChartSettings: false
+  query: >-
+    dataset="POS_otel"
+      | where span_is_root == true
+      | summarize avg_ms = round(avg(span_duration_ms), 1), p95_ms = round(percentile(span_duration_ms, 95), 1) by service_name
+  earliest: -1h
+  latest: now
+  sampleRate: 1
+  schedule:
+    enabled: false
+    cronSchedule: 0 0 * * *
+    tz: UTC
+    keepLastN: 2
+    emptyNotifications: {}
+    emptyAdvanced: {}
+    notifications: {}
+  user: google-oauth2|105816268249932041669
+  displayUsername: Aaron Zamora
+HTTP_status_distribution:
+  name: HTTP status distribution
+  description: pos otel
+  isPrivate: false
+  chartConfig:
+    shouldApplyUserChartSettings: false
+  query: |-2
+      dataset="POS_OTEL"
+      | where isnotnull(http_status_code)
+      | summarize count() by http_status_code
+  earliest: -1h
+  latest: now
+  sampleRate: 1
+  schedule:
+    enabled: false
+    cronSchedule: 0 0 * * *
+    tz: UTC
+    keepLastN: 2
+    emptyNotifications: {}
+    emptyAdvanced: {}
+    notifications: {}
+  user: google-oauth2|105816268249932041669
+  displayUsername: Aaron Zamora
+Error_spans:
+  name: Error spans
+  description: pos otel
+  isPrivate: false
+  chartConfig:
+    shouldApplyUserChartSettings: false
+  query: |-2
+      dataset="POS_OTEL"
+      | where http_status_code >= 400 or status.code == 2
+      | summarize errors = count() by service_name
+  earliest: -1h
+  latest: now
+  sampleRate: 1
+  schedule:
+    enabled: false
+    cronSchedule: 0 0 * * *
+    tz: UTC
+    keepLastN: 2
+    emptyNotifications: {}
+    emptyAdvanced: {}
+    notifications: {}
+  user: google-oauth2|105816268249932041669
+  displayUsername: Aaron Zamora
+Latency_over_time:
+  name: Latency over time
+  description: otel
+  isPrivate: false
+  chartConfig:
+    shouldApplyUserChartSettings: false
+  query: >-
+    dataset="POS_otel"
+      | mv-expand scope_spans
+      | mv-expand span = scope_spans.spans
+      | where span.parent_span_id == ""
+      | extend duration_ms = (span.end_time_unix_nano - span.start_time_unix_nano) / 1000000
+      | summarize avg_ms = avg(duration_ms) by bin(_time, 5m)
+  earliest: -1d
+  latest: now
+  sampleRate: 1
+  schedule:
+    enabled: false
+    cronSchedule: 0 0 * * *
+    tz: UTC
+    keepLastN: 2
+    emptyNotifications: {}
+    emptyAdvanced: {}
+    notifications: {}
+  user: google-oauth2|105816268249932041669
+  displayUsername: Aaron Zamora
+_HTTP_Status_Classes:
+  name: " HTTP Status Classes"
+  description: pos logs
+  isPrivate: false
+  chartConfig:
+    shouldApplyUserChartSettings: false
+  query: |-
+    dataset="POSWeb"
+      | where isnotnull(http_status_class)
+      | summarize count() by http_status_class
+  earliest: -1h
+  latest: now
+  sampleRate: 1
+  schedule:
+    enabled: true
+    cronSchedule: 0 * * * *
+    tz: UTC
+    keepLastN: 2
+    emptyNotifications: {}
+    emptyAdvanced: {}
+    notifications:
+      disabled: true
+  user: google-oauth2|105816268249932041669
+  displayUsername: Aaron Zamora
+Errors_by_Service:
+  name: Errors by Service
+  description: "otel pos "
+  isPrivate: false
+  query: |-
+    dataset="POS_OTEL"
+      | where span_has_error == true
+      | summarize errors = count() by service_name
+  earliest: -1h
+  latest: now
+  schedule:
+    enabled: true
+    cronSchedule: 0 * * * *
+    tz: UTC
+    keepLastN: 2
+    emptyNotifications: {}
+    emptyAdvanced: {}
+    notifications:
+      disabled: true
+  user: google-oauth2|105816268249932041669
+  displayUsername: Aaron Zamora
+POS_Errors_by_Service:
+  name: POS Errors by Service
+  description: "otel pos "
+  isPrivate: false
+  query: |-
+    dataset="POS_OTEL"
+      | where span_has_error == true
+      | summarize errors = count() by service_name
+  earliest: -1h
+  latest: now
+  schedule:
+    enabled: true
+    cronSchedule: "* * * * *"
+    tz: UTC
+    keepLastN: 2
+    emptyNotifications: {}
+    emptyAdvanced: {}
+    notifications:
+      disabled: true
+  user: google-oauth2|105816268249932041669
+  displayUsername: Aaron Zamora
+POS_Error_Rate_Over_Time:
+  name: POS Error Rate Over Time
+  description: pos otel
+  isPrivate: false
+  query: >-
+    dataset="POS_OTEL"
+
+    | mv-expand scope_spans
+
+    | mv-expand span = scope_spans.spans
+
+    | summarize errors = countif(span.attributes["http.status_code"] >= 400), total = count() by bin(_time, 5m)
+
+    | extend error_rate = (errors * 100.0) / total
+  earliest: -1h
+  latest: now
+  schedule:
+    enabled: true
+    cronSchedule: 0 * * * *
+    tz: UTC
+    keepLastN: 2
+    emptyNotifications: {}
+    emptyAdvanced: {}
+    notifications:
+      disabled: true
+  user: google-oauth2|105816268249932041669
+  displayUsername: Aaron Zamora
+Logs_by_Service:
+  name: Logs by Service
+  description: pos logs
+  isPrivate: false
+  chartConfig:
+    shouldApplyUserChartSettings: false
+  query: |-
+    dataset="POSWeb"
+      | summarize count() by pos_service
+  earliest: -1h
+  latest: now
+  sampleRate: 1
+  schedule:
+    enabled: true
+    cronSchedule: 0 * * * *
+    tz: UTC
+    keepLastN: 2
+    emptyNotifications: {}
+    emptyAdvanced: {}
+    notifications:
+      disabled: true
+  user: google-oauth2|105816268249932041669
+  displayUsername: Aaron Zamora
+POS_Logs_by_Service:
+  name: POS Logs by Service
+  description: pos logs
+  isPrivate: false
+  query: |-
+    dataset="POSWeb"
+      | summarize count() by pos_service
+  earliest: -1h
+  latest: now
+  schedule:
+    enabled: true
+    cronSchedule: 0 * * * *
+    tz: UTC
+    keepLastN: 2
+    emptyNotifications: {}
+    emptyAdvanced: {}
+    notifications:
+      disabled: true
+  user: google-oauth2|105816268249932041669
+  displayUsername: Aaron Zamora
+POS_Recent_Error_Logs:
+  name: POS Recent Error Logs
+  description: pos logs
+  isPrivate: false
+  query: >
+    dataset="POSWeb"
+      | where is_error == true
+      | project _time, pos_service, log_type, http_method, http_path, http_status
+      | sort by _time desc
+      | take 20
+  earliest: -1h
+  latest: now
+  schedule:
+    enabled: true
+    cronSchedule: 0 * * * *
+    tz: UTC
+    keepLastN: 2
+    emptyNotifications: {}
+    emptyAdvanced: {}
+    notifications:
+      disabled: true
+  user: google-oauth2|105816268249932041669
+  displayUsername: Aaron Zamora
+POS_Top_Paths:
+  name: POS Top Paths
+  description: pos logs
+  isPrivate: false
+  query: |-
+    dataset="POSWeb"
+      | where isnotnull(http_path)
+      | summarize requests = count() by http_path
+      | sort by requests desc
+      | take 10
+  earliest: -1h
+  latest: now
+  schedule:
+    enabled: true
+    cronSchedule: 0 * * * *
+    tz: UTC
+    keepLastN: 2
+    emptyNotifications: {}
+    emptyAdvanced: {}
+    notifications:
+      disabled: true
+  user: google-oauth2|105816268249932041669
+  displayUsername: Aaron Zamora
+POS_Requests:
+  name: POS Requests
+  description: otel pos
+  isPrivate: false
+  query: |-2
+      dataset="POS_OTEL"
+      | where span_is_root == true
+      | summarize requests = count()
+  earliest: -1h
+  latest: now
+  schedule:
+    enabled: true
+    cronSchedule: 0 * * * *
+    tz: UTC
+    keepLastN: 2
+    emptyNotifications: {}
+    emptyAdvanced: {}
+    notifications:
+      disabled: true
+  user: google-oauth2|105816268249932041669
+  displayUsername: Aaron Zamora
+POS_Errors:
+  name: POS Errors
+  description: "pos otel "
+  isPrivate: false
+  query: |-
+    dataset="POS_OTEL"
+     | where span_has_error == true
+      | summarize errors = count()
+  earliest: -1h
+  latest: now
+  schedule:
+    enabled: true
+    cronSchedule: 0 * * * *
+    tz: UTC
+    keepLastN: 2
+    emptyNotifications: {}
+    emptyAdvanced: {}
+    notifications:
+      disabled: true
+  user: google-oauth2|105816268249932041669
+  displayUsername: Aaron Zamora
+POS_AVG_Latency:
+  name: POS AVG Latency
+  isPrivate: false
+  query: |-
+    dataset="POS_OTEL"
+    | where span_is_root == true
+      | summarize avg_latency = round(avg(span_duration_ms), 1)
+  earliest: -1h
+  latest: now
+  schedule:
+    enabled: true
+    cronSchedule: 0 * * * *
+    tz: UTC
+    keepLastN: 2
+    emptyNotifications: {}
+    emptyAdvanced: {}
+    notifications:
+      disabled: true
+  user: google-oauth2|105816268249932041669
+  displayUsername: Aaron Zamora
